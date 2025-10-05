@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>家計簿アプリ</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #fff0f5;
+    padding: 20px;
+  }
+  table {
+    border-collapse: collapse;
+    width: 400px;
+    margin: auto;
+  }
+  th, td {
+    border: 1px solid #d3cce3;
+    padding: 8px;
+    text-align: center;
+  }
+  th {
+    background-color: #f3e5f5;
+  }
+  input {
+    width: 60px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<h2 style="text-align:center;">家計簿アプリ</h2>
+<table id="budgetTable">
+  <thead>
+    <tr>
+      <th>日付</th>
+      <th>予算</th>
+      <th>出費</th>
+      <th>余剰金</th>
+    </tr>
+  </thead>
+  <tbody>
+  </tbody>
+</table>
+
+<script>
+const daysInMonth = 31; // 月末の日数
+const baseBudget = 1000; // 基本予算
+
+const tbody = document.querySelector("#budgetTable tbody");
+
+// テーブルの行を生成
+for(let i = 1; i <= daysInMonth; i++){
+    const tr = document.createElement("tr");
+    
+    // 日付
+    const tdDate = document.createElement("td");
+    tdDate.textContent = i;
+    tr.appendChild(tdDate);
+
+    // 予算
+    const tdBudget = document.createElement("td");
+    const inputBudget = document.createElement("input");
+    inputBudget.type = "number";
+    inputBudget.value = i === 1 ? baseBudget : 0;
+    inputBudget.readOnly = i !== 1; // 1日目以外は自動計算
+    tdBudget.appendChild(inputBudget);
+    tr.appendChild(tdBudget);
+
+    // 出費
+    const tdExpense = document.createElement("td");
+    const inputExpense = document.createElement("input");
+    inputExpense.type = "number";
+    inputExpense.value = 0;
+    tdExpense.appendChild(inputExpense);
+    tr.appendChild(tdExpense);
+
+    // 余剰金
+    const tdSurplus = document.createElement("td");
+    tdSurplus.textContent = 0;
+    tr.appendChild(tdSurplus);
+
+    tbody.appendChild(tr);
+}
+
+// 計算関数
+function updateBudget() {
+    const rows = tbody.querySelectorAll("tr");
+    let prevSurplus = 0;
+    rows.forEach((row, index) => {
+        const budgetInput = row.cells[1].querySelector("input");
+        const expenseInput = row.cells[2].querySelector("input");
+        const surplusCell = row.cells[3];
+
+        if(index > 0){
+            budgetInput.value = baseBudget + prevSurplus;
+        }
+
+        const surplus = Number(budgetInput.value) - Number(expenseInput.value);
+        surplusCell.textContent = surplus;
+
+        prevSurplus = surplus;
+    });
+}
+
+// 出費入力時に自動更新
+tbody.querySelectorAll("input[type='number']").forEach(input => {
+    input.addEventListener("input", updateBudget);
+});
+
+// 初回計算
+updateBudget();
+</script>
+
+</body>
+</html>
